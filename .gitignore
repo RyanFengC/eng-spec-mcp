@@ -5,7 +5,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# 機密：絕對不能進 git
 .env
 
 # 規範原始檔與索引：不放進 repo（原始檔用下載腳本取得，索引用 build 產生）
