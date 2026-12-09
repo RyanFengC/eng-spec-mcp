@@ -1,0 +1,44 @@
+"""parse 的測試不讀 PDF，直接餵假的行，跑得快、也不用先準備 PDF。"""
+
+from eng_spec.ingest.parse import split_chapters, split_sections
+
+# 一篇裡有兩章，每章都從 1. 重新編號
+LINES = [
+    "第六篇",
+    "混凝土工程",
+    "03052-1",
+    "第03052 章",
+    "卜特蘭水泥",
+    "1.",
+    "通則",
+    "1.1",
+    "本章概要",
+    "說明卜特蘭水泥及水硬性混合水泥之材料、運送、儲存及檢驗等相關規定。",
+    "2.",
+    "產品",
+    "第03053 章",
+    "水泥混凝土之一般要求",
+    "1.",
+    "通則",
+]
+
+
+def test_split_chapters():
+    chapters = split_chapters(LINES)
+
+    assert list(chapters) == ["03052", "03053"]
+    assert "第六篇" not in chapters["03052"]  # 篇名在第一章之前，要丟掉
+
+
+def test_split_top_level():
+    chunks = split_sections("03052", split_chapters(LINES)["03052"])
+
+    assert [c.section for c in chunks] == ["1", "2"]
+    assert [c.title for c in chunks] == ["通則", "產品"]
+    assert "卜特蘭水泥" in chunks[0].text
+    assert all(c.chapter == "03052" for c in chunks)
+
+
+def test_lines_before_first_section_are_dropped():
+    chunks = split_sections("03052", split_chapters(LINES)["03052"])
+    assert chunks[0].text.splitlines()[0] == "1.1"  # 章名「卜特蘭水泥」不能混進條文

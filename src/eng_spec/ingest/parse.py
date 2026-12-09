@@ -1,0 +1,117 @@
+"""把 data/raw/*.pdf（公路工程施工規範各篇）切成條文 chunk，輸出到 data/chunks/chunks.jsonl。
+
+用法：uv run python -m eng_spec.ingest.parse
+
+一篇 PDF 裡有好幾章，每章都從「1. 通則」重新編號，所以要先切章、再切條：
+
+    第03210 章      ← 章的開頭（章碼）
+    鋼筋            ← 章名
+    1.              ← 第一層條號
+    通則            ← 條文標題
+    1.1 ...
+
+目前版本刻意做得很簡單：
+- 條文只切第一層（1. 通則 / 2. 產品 / 3. 施工 / 4. 計量與計價）
+- 沒有記錄篇名、章名
+- 每頁重複的頁首（03053-6）、頁碼（6-9）和 PDF 重複出現的文字片段都沒有清掉
+- 表格當一般文字處理
+"""
+
+import json
+import re
+from dataclasses import asdict, dataclass
+
+import pymupdf
+
+from eng_spec.config import CHUNKS_DIR, RAW_DIR
+
+# 章的開頭單獨一行，例如 "第03210 章"（數字和「章」之間的空白不一定有）。
+CHAPTER_HEAD = re.compile(r"^第\s*(\d{5})\s*章$")
+
+# 第一層條號單獨一行，例如 "1."，下一行才是標題 "通則"。
+TOP_LEVEL = re.compile(r"^(\d+)\.$")
+
+
+@dataclass
+class Chunk:
+    chapter: str  # 章碼，例如 "03210"
+    section: str  # 條號，例如 "1"
+    title: str  # 條文標題，例如 "通則"
+    text: str  # 條文內容
+
+
+def pdf_to_lines(pdf_path) -> list[str]:
+    """把整份 PDF 的文字攤平成一行一行（去掉前後空白與空行）。"""
+    with pymupdf.open(pdf_path) as doc:
+        lines = []
+        for page in doc:
+            for line in page.get_text().splitlines():
+                line = line.strip()
+                if line:
+                    lines.append(line)
+    return lines
+
+
+def split_chapters(lines: list[str]) -> dict[str, list[str]]:
+    """依「第xxxxx 章」把一篇切成 {章碼: 該章的行}。第一章之前的行（篇名）丟掉。"""
+    chapters: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    for line in lines:
+        m = CHAPTER_HEAD.match(line)
+        if m:
+            current = chapters.setdefault(m.group(1), [])
+            continue
+        if current is not None:
+            current.append(line)
+    return chapters
+
+
+def split_sections(chapter: str, lines: list[str]) -> list[Chunk]:
+    """遇到第一層條號就開一個新 chunk，其餘的行都塞進目前的 chunk。
+
+    第一個條號之前的行（章名）直接丟掉。
+    """
+    chunks: list[Chunk] = []
+    current: Chunk | None = None
+    body: list[str] = []
+
+    i = 0
+    while i < len(lines):
+        m = TOP_LEVEL.match(lines[i])
+        if m and i + 1 < len(lines):
+            if current:
+                current.text = "\n".join(body)
+                chunks.append(current)
+            current = Chunk(chapter=chapter, section=m.group(1), title=lines[i + 1], text="")
+            body = []
+            i += 2  # 跳過條號行和標題行
+            continue
+        if current:
+            body.append(lines[i])
+        i += 1
+
+    if current:
+        current.text = "\n".join(body)
+        chunks.append(current)
+    return chunks
+
+
+def main() -> None:
+    CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
+    out = CHUNKS_DIR / "chunks.jsonl"
+    total = 0
+    with out.open("w", encoding="utf-8") as f:
+        for pdf in sorted(RAW_DIR.glob("*.pdf")):
+            chapters = split_chapters(pdf_to_lines(pdf))
+            n = 0
+            for code, lines in chapters.items():
+                for c in split_sections(code, lines):
+                    f.write(json.dumps(asdict(c), ensure_ascii=False) + "\n")
+                    n += 1
+            print(f"{pdf.name}: {len(chapters)} 章, {n} chunks")
+            total += n
+    print(f"共 {total} chunks → {out}")
+
+
+if __name__ == "__main__":
+    main()
