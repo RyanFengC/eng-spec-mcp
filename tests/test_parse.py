@@ -42,3 +42,11 @@ def test_split_top_level():
 def test_lines_before_first_section_are_dropped():
     chunks = split_sections("03052", split_chapters(LINES)["03052"])
     assert chunks[0].text.splitlines()[0] == "1.1"  # 章名「卜特蘭水泥」不能混進條文
+
+def test_chapter_code_with_letter():
+    lines = [
+        "第02475 章", "沉箱", "1.", "通則",
+        "第0247A章", "井式基礎", "1.", "通則",
+    ]
+    chapters = split_chapters(lines)
+    assert list(chapters) == ["02475", "0247A"]

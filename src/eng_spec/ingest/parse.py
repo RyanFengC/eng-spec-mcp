@@ -26,7 +26,7 @@ import pymupdf
 from eng_spec.config import CHUNKS_DIR, RAW_DIR
 
 # 章的開頭單獨一行，例如 "第03210 章"（數字和「章」之間的空白不一定有）。
-CHAPTER_HEAD = re.compile(r"^第\s*(\d{5})\s*章$")
+CHAPTER_HEAD = re.compile(r"^第\s*([0-9A-Z]{5})\s*章$")
 
 # 第一層條號單獨一行，例如 "1."，下一行才是標題 "通則"。
 TOP_LEVEL = re.compile(r"^(\d+)\.$")
