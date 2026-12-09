@@ -45,6 +45,7 @@ class Chunk:
     chapter: str  # 章碼，例如 "03210"
     chapter_title: str  # 章名，例如 "鋼筋"
     section: str  # 條號，例如 "1"
+    parent: str  # 父節條號，例如 "3.2"
     title: str  # 條文標題，例如 "通則"
     text: str  # 條文內容
 
@@ -99,6 +100,7 @@ def split_sections(part: str, chapter: str, lines: list[str]) -> list[Chunk]:
                 section=m.group(1),
                 title=lines[i + 1],
                 text="",
+                parent="",
             )
             body = []
             i += 2  # 跳過條號行和標題行
@@ -113,6 +115,56 @@ def split_sections(part: str, chapter: str, lines: list[str]) -> list[Chunk]:
     return chunks
 
 
+def split_subsections(top: Chunk) -> list[Chunk]:
+    """把第一層 chunk 的內文，依多層條號（3.1、3.1.1…）再切成小節。
+
+    第一層自己也保留一筆（內文是第一個小節之前的文字）。
+    """
+    lines = top.text.splitlines()
+    nodes: list[Chunk] = []
+    current = top  # 一開始，「目前的節」就是第一層自己
+    body: list[str] = []
+
+    i = 0
+    while i < len(lines):
+        m = SUB_LEVEL.match(lines[i])
+        if m:
+            # 1. 收掉目前的節
+            current.text = "\n".join(body)
+            nodes.append(current)
+
+            # 2. 決定新小節的條號、父節、標題
+            section = m.group(1)
+            parent = section.rsplit(".", 1)[0]  # "3.1.1" → "3.1"
+            if m.group(2):  # 條號和標題在同一行
+                title = m.group(2)
+                i += 1
+            else:  # 條號單獨一行，標題在下一行
+                title = lines[i + 1]
+                i += 2
+
+            # 3. 開一個新的小節
+            current = Chunk(
+                part=top.part,
+                chapter=top.chapter,
+                chapter_title=top.chapter_title,
+                section=section,
+                parent=parent,
+                title=title,
+                text="",
+            )
+            body = []
+            continue
+        body.append(lines[i])
+        i += 1
+
+    # 4. 收掉最後一個節
+    current.text = "\n".join(body)
+    nodes.append(current)
+
+    return nodes
+
+
 def main() -> None:
     CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
     out = CHUNKS_DIR / "chunks.jsonl"
@@ -125,9 +177,10 @@ def main() -> None:
             n = 0
             for code, lines in chapters.items():
                 for c in split_sections(part, code, lines):
-                    f.write(json.dumps(asdict(c), ensure_ascii=False) + "\n")
+                    for s in split_subsections(c):
+                        f.write(json.dumps(asdict(s), ensure_ascii=False) + "\n")
+                        n += 1
                     sections[c.chapter].append(c.section)
-                    n += 1
             print(f"{pdf.name}: {len(chapters)} 章, {n} chunks")
             total += n
     print(f"共 {total} chunks → {out}")

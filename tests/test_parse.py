@@ -1,6 +1,12 @@
 """parse 的測試不讀 PDF，直接餵假的行，跑得快、也不用先準備 PDF。"""
 
-from eng_spec.ingest.parse import SUB_LEVEL, split_chapters, split_sections
+from eng_spec.ingest.parse import (
+    SUB_LEVEL,
+    Chunk,
+    split_chapters,
+    split_sections,
+    split_subsections,
+)
 
 # 一篇裡有兩章，每章都從 1. 重新編號
 LINES = [
@@ -21,6 +27,33 @@ LINES = [
     "1.",
     "通則",
 ]
+
+
+def make_top(text):
+    """建立一個假的第一層 chunk，方便測試。"""
+    return Chunk(
+        part="混凝土工程",
+        chapter="03053",
+        chapter_title="水泥混凝土之一般要求",
+        section="3",
+        parent="",
+        title="施工",
+        text=text,
+    )
+
+
+def test_split_subsections():
+    top = make_top(
+        "3.1\n準備工作\n說明文字\n3.1.1\n混凝土拌和設備\n設備要求\n3.7.1   第一次鋸縫\n24 小時內"
+    )
+    subs = split_subsections(top)
+
+    assert [s.section for s in subs] == ["3", "3.1", "3.1.1", "3.7.1"]
+    assert [s.parent for s in subs] == ["", "3", "3.1", "3.7"]
+    assert [s.title for s in subs] == ["施工", "準備工作", "混凝土拌和設備", "第一次鋸縫"]
+    assert subs[1].text == "說明文字"
+    assert subs[3].text == "24 小時內"
+    assert all(s.chapter == "03053" for s in subs)
 
 
 def test_sub_level_own_line():
