@@ -14,3 +14,4 @@ data/index/
 
 # 個人除錯用
 scratch.py
+.vscode/

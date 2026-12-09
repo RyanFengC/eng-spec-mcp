@@ -3,6 +3,7 @@
 from eng_spec.ingest.parse import (
     SUB_LEVEL,
     Chunk,
+    is_next,
     split_chapters,
     split_sections,
     split_subsections,
@@ -29,6 +30,18 @@ LINES = [
 ]
 
 
+def test_is_next():
+    assert is_next("3", "3.1")  # 第一層 → 第一個子節
+    assert is_next("2.1.3", "2.1.3.1")  # 往下一層
+    assert is_next("2.1.3", "2.1.4")  # 同層下一個
+    assert is_next("2.1.3", "2.2")  # 回上一層的下一個
+    assert is_next("1.19", "1.20")  # 大數字也要過
+    assert not is_next("2.1.3", "2.36")  # 篩號
+    assert not is_next("2.1", "1.5")  # 開頭不同
+    assert not is_next("2.1.3", "2.1.3")  # 重複
+    assert not is_next("2.1.3", "2.1.5")  # 跳號
+
+
 def make_top(text):
     """建立一個假的第一層 chunk，方便測試。"""
     return Chunk(
@@ -43,18 +56,22 @@ def make_top(text):
 
 
 def test_split_subsections():
-    top = make_top(
-        "3.1\n準備工作\n說明文字\n3.1.1\n混凝土拌和設備\n設備要求\n3.7.1   第一次鋸縫\n24 小時內"
-    )
+    top = make_top("3.1\n準備工作\n說明文字\n3.1.1\n混凝土拌和設備\n設備要求\n3.1.2   第一次鋸縫\n24 小時內")
     subs = split_subsections(top)
 
-    assert [s.section for s in subs] == ["3", "3.1", "3.1.1", "3.7.1"]
-    assert [s.parent for s in subs] == ["", "3", "3.1", "3.7"]
+    assert [s.section for s in subs] == ["3", "3.1", "3.1.1", "3.1.2"]
+    assert [s.parent for s in subs] == ["", "3", "3.1", "3.1"]
     assert [s.title for s in subs] == ["施工", "準備工作", "混凝土拌和設備", "第一次鋸縫"]
     assert subs[1].text == "說明文字"
     assert subs[3].text == "24 小時內"
     assert all(s.chapter == "03053" for s in subs)
 
+def test_split_subsections_ignores_decimals():
+    top = make_top("3.1\n準備工作\n2.36 （No.8）\n100\n3.2\n施工方法")
+    subs = split_subsections(top)
+
+    assert [s.section for s in subs] == ["3", "3.1", "3.2"]
+    assert "2.36 （No.8）" in subs[1].text
 
 def test_sub_level_own_line():
     m = SUB_LEVEL.match("3.2.4")

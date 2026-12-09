@@ -115,6 +115,20 @@ def split_sections(part: str, chapter: str, lines: list[str]) -> list[Chunk]:
     return chunks
 
 
+def is_next(prev: str, cand: str) -> bool:
+    """cand 能不能接在 prev 後面？例如 "2.1.3" 後面可以接 "2.1.3.1"、"2.1.4"、"2.2"。"""
+    nums = [int(x) for x in prev.split(".")]  # "2.1.3" → [2, 1, 3]
+
+    allowed = {".".join(str(x) for x in nums + [1])}  # 往下一層："2.1.3.1"
+
+    for k in range(len(nums), 0, -1):  # k = 3, 2, 1
+        head = nums[:k]  # [2,1,3]、[2,1]、[2]
+        head[-1] = head[-1] + 1  # 最後一個 +1
+        allowed.add(".".join(str(x) for x in head))  # 轉回字串放進去
+
+    return cand in allowed
+
+
 def split_subsections(top: Chunk) -> list[Chunk]:
     """把第一層 chunk 的內文，依多層條號（3.1、3.1.1…）再切成小節。
 
@@ -128,7 +142,7 @@ def split_subsections(top: Chunk) -> list[Chunk]:
     i = 0
     while i < len(lines):
         m = SUB_LEVEL.match(lines[i])
-        if m:
+        if m and is_next(current.section, m.group(1)):
             # 1. 收掉目前的節
             current.text = "\n".join(body)
             nodes.append(current)
