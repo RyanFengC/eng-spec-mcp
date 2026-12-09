@@ -9,4 +9,9 @@ __pycache__/
 
 # 規範原始檔與索引：不放進 repo（原始檔用下載腳本取得，索引用 build 產生）
 data/raw/
+data/chunks/
 data/index/
+
+# 個人除錯用
+scratch.py
+.vscode/

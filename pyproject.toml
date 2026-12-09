@@ -1,14 +1,15 @@
 [project]
 name = "eng-spec-mcp"
 version = "0.1.0"
-description = "MCP server + agentic RAG over Taiwan public construction specifications (施工綱要規範)"
+description = "MCP server + agentic RAG over Taiwan highway construction specifications (公路工程施工規範)"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "pymupdf>=1.24,<2",
     "python-dotenv>=1.0",
 ]
 # 之後每一關再用 `uv add` 加套件，例如：
-#   第 1 關：uv add httpx pymupdf
+#   第 1 關：uv add "pymupdf<2"（2.x 依賴 onnxruntime，Alpine 裝不了）
 #   第 2 關：uv add lancedb google-genai rank-bm25 jieba
 #   第 3 關：uv add mcp
 #   第 4 關：uv add langgraph langchain-google-genai

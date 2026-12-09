@@ -1,0 +1,35 @@
+{"id": "q002", "question": "混凝土澆置後要養護幾天？", "expected_chapter": "03053", "expected_section": "3.2.5", "type": "數字", "note": "一般混凝土至少 7 日，早強 3 日"}
+{"id": "q003", "question": "下雨天可以鋪 AC 嗎？", "expected_chapter": "02742", "expected_section": "3.1.1", "type": "口語", "note": "雨天、地面潮濕或氣溫低於 10℃ 不得施工"}
+{"id": "q004", "question": "瀝青混凝土鋪面完成後什麼條件下可以開放通車？", "expected_chapter": "02742", "expected_section": "3.5", "type": "情境", "note": "沒有規定養治時間；急需開放時，溫度降至 50℃ 以下並經工程司同意可提前開放"}
+{"id": "q005", "question": "路基填方規定", "expected_chapter": "02331", "expected_section": "3.2.5", "type": "術語", "note": "分層填築，土方每層鬆方厚度不超過 30 cm"}
+{"id": "q006", "question": "斜坡上填築路堤的規定", "expected_chapter": "02331", "expected_section": "3.2.4", "type": "術語", "note": "斜坡陡於 4:1 時應切成台階，切下的土塊搗碎後與新填材料一併滾壓"}
+{"id": "q007", "question": "預拌車在工地等太久，混凝土還能不能用？", "expected_chapter": "03053", "expected_section": "3.2.2", "type": "情境", "note": "拌和後超過 90 分鐘未澆置不得使用，加緩凝劑可調整"}
+{"id": "q008", "question": "柱、牆及梁側模的最少拆模時間？", "expected_chapter": "03110", "expected_section": "3.2.4", "type": "表格", "note": "答案在表 03110-1：第 I 型水泥、不做支撐的側模建議至少 24 小時。目前表格被攤平成一串文字，任務 ③ 要處理"}
+{"id": "q009", "question": "鋼筋搭接可以全部接在同一個位置嗎？", "expected_chapter": "03210", "expected_section": "3.2.3", "type": "情境", "note": "不得集中同一斷面，相鄰搭接至少錯開 25 倍直徑"}
+{"id": "q010", "question": "反循環樁鑽歪多少算不合格？", "expected_chapter": "02468", "expected_section": "3.3.2", "type": "數字", "note": "垂直度偏差不得大於 1/100"}
+{"id": "q011", "question": "混凝土基樁鑽掘的時候孔壁塌下來怎麼辦？", "expected_chapter": "02468", "expected_section": "3.4.8", "type": "情境", "note": "清除坍土；澆置中坍塌無法清除則廢樁補樁。02469 全套管只在 3.4.7 順帶提到崩坍，沒有獨立規定"}
+{"id": "q012", "question": "反循環式鑽掘混凝土基樁樁頭要怎麼處理？", "expected_chapter": "02468", "expected_section": "3.4.12", "type": "術語", "note": "澆樁帽前打除劣質混凝土並整平。02469、02471 也有樁頭處理，題目指定反循環才不會混淆"}
+{"id": "q013", "question": "擋土牆洩水孔設置規定", "expected_chapter": "02830", "expected_section": "3.1.6", "type": "術語", "note": "管徑 10 cm 以上，平均每 2 m² 一道，坡度 1:10"}
+{"id": "q014", "question": "隧道噴凝土的試噴要在正式施工前多久做完？", "expected_chapter": "02424", "expected_section": "3.1.6", "type": "數字", "note": "正式使用至少 30 天前完成並合格"}
+{"id": "q015", "question": "臨時便道的路面維修責任歸屬", "expected_chapter": "01556", "expected_section": "3.1.4", "type": "術語", "note": "承包商隨時維護，損壞應即修復"}
+{"id": "q016", "question": "埋管涵時溝裡一直積水怎麼辦？", "expected_chapter": "02602", "expected_section": "3.1.4", "type": "情境", "note": "設排水設施或臨時排水溝，不另計價"}
+{"id": "q017", "question": "施工縫設置規定", "expected_chapter": "03054", "expected_section": "3.1.4", "type": "跨章", "note": "03053 的 3.2.6 只寫「依第 03054 章辦理」，真正內容在 03054。另有 02830 3.8.5、03382、03383 也提到施工縫"}
+{"id": "q019", "question": "級配粒料基層滾壓規定", "expected_chapter": "02722", "expected_section": "3.1.3", "type": "術語", "note": "撒鋪整形後立即以 10 t 以上三輪或震動壓路機滾壓，由路邊開始"}
+{"id": "q020", "question": "級配粒料基層完成後要怎麼保養？", "expected_chapter": "02722", "expected_section": "3.3.1", "type": "術語", "note": "經常灑水保養，以防細料散失"}
+{"id": "q021", "question": "水泥混凝土鋪面鋸縫時機", "expected_chapter": "02751", "expected_section": "3.5.3", "also_ok": ["02751/3.7.1"], "type": "多答案", "note": "收縮縫在澆置後 8–24 小時內鋸縫；3.7.1 第一次鋸縫也寫至遲 24 小時內完成，兩節都算對。3.7.1 的條號跟標題在同一行，多層切塊時容易漏"}
+{"id": "q022", "question": "AC 刨除可以用加熱器嗎？", "expected_chapter": "02961", "expected_section": "3.1.6", "type": "口語", "note": "不得使用加熱器加熱路面助刨"}
+{"id": "q023", "question": "橋面伸縮縫安裝許可差", "expected_chapter": "05831", "expected_section": "3.4", "type": "表格", "note": "構件高度 ±2、表面平整度每 3 m ±3、相鄰齒間高低差 ±2、縱向間隙 ±2、橫向間隙 ±5（mm），答案在表格裡"}
+{"id": "q024", "question": "隧道防水膜接縫氣壓檢驗規定", "expected_chapter": "02448", "expected_section": "3.3.1", "type": "數字", "note": "打入 1.0–2.0 kgf/cm² 空氣維持 5 分鐘，壓力下降 20% 以內為密封"}
+{"id": "q025", "question": "隧道岩栓拉拔試驗頻率及荷重", "expected_chapter": "02423", "expected_section": "3.3.2", "type": "數字", "note": "每 100 支抽 1 支；灌漿岩栓 25 mm 達 13 tf、29 mm 達 16 tf；自鑽式、摩擦式不小於 10 tf。邊坡的 02378 岩栓是另一章"}
+{"id": "q026", "question": "植草土壤酸鹼值規定", "expected_chapter": "02920", "expected_section": "3.1.1", "type": "數字", "note": "pH 5 至 7"}
+{"id": "q027", "question": "預力地錨驗收試驗規定", "expected_chapter": "02492", "expected_section": "3.2.1", "type": "術語", "note": "所有工作地錨都要做驗收試驗，每 10 支取 1 支做追加驗收試驗"}
+{"id": "q028", "question": "標誌板背面要註明什麼？", "expected_chapter": "02891", "expected_section": "3.2.3", "type": "情境", "note": "主承包商、製造廠商、製造完成日期"}
+{"id": "q029", "question": "施工圍籬設置規定", "expected_chapter": "01564", "expected_section": "3.1.1", "type": "術語", "note": "依契約及營建工程空污防制設施管理辦法；路口及行人穿越處不得阻礙視線"}
+{"id": "q030", "question": "工程告示牌設置位置", "expected_chapter": "01581", "expected_section": "3.1", "type": "術語", "note": "設於明顯易見處，避免妨礙交通、景觀、佔用道路、危害安全"}
+{"id": "q031", "question": "工區洗車設施設置位置", "expected_chapter": "01572", "expected_section": "3.2.1", "type": "術語", "note": "原則設於工區大門出口處"}
+{"id": "q032", "question": "混凝土構造物澆置後多久可以回填？", "expected_chapter": "02317", "expected_section": "3.1.3", "type": "數字", "note": "至少澆置 7 日後或經工程司同意"}
+{"id": "q033", "question": "預鑄混凝土緣石抗壓強度規定", "expected_chapter": "02770", "expected_section": "3.1.1", "type": "數字", "note": "鑽心試體抗壓強度不得低於 210 kgf/cm²；每節長 1.0–1.5 m"}
+{"id": "q034", "question": "承包商放樣錯誤的責任歸屬", "expected_chapter": "01100", "expected_section": "1.13.1", "type": "術語", "note": "承包商自行修正並負擔一切費用；以圖上註明尺寸為準，不得用比例尺量"}
+{"id": "q035", "question": "保固期間發現工程瑕疵誰負責修復？", "expected_chapter": "01100", "expected_section": "1.29.2", "type": "情境", "note": "經認定屬承包商材料、品質或施工疏忽者，由承包商無償修復或更換"}
+{"id": "q036", "question": "汛期是幾月到幾月？", "expected_chapter": "01523", "expected_section": "1.7", "type": "數字", "note": "每年 5 月 1 日至 11 月 30 日"}
+{"id": "q037", "question": "丁類危險性工作場所審查期間可以展延工期嗎？", "expected_chapter": "01523", "expected_section": "1.8.2", "type": "情境", "note": "審查時間已含於契約工期內，不得要求展延"}
