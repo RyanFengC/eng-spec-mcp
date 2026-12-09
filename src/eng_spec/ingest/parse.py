@@ -28,9 +28,12 @@ from eng_spec.config import CHUNKS_DIR, RAW_DIR
 # 章的開頭單獨一行，例如 "第03210 章"（數字和「章」之間的空白不一定有）。
 CHAPTER_HEAD = re.compile(r"^第\s*([0-9A-Z]{5})\s*章$")
 
-# 第一層條號單獨一行，例如 "1."，下一行才是標題 "通則"。
+# 第一層條號單獨一行，例如 "1." 或 "3"（少數章漏了點），下一行是大節標題。
+# 標題必須是下列之一，才算大節開頭：用來排除表格裡單獨一行的數字（例如 100）。
+# 「材料」見 02743，「計量及計價」見 05821。
 TOP_LEVEL = re.compile(r"^(\d+)\.?$")
 TOP_LEVEL_TITLES = {"通則", "產品", "材料", "施工", "計量與計價", "計量及計價"}
+
 
 @dataclass
 class Chunk:
@@ -111,7 +114,6 @@ def main() -> None:
             print(f"{pdf.name}: {len(chapters)} 章, {n} chunks")
             total += n
     print(f"共 {total} chunks → {out}")
-
 
 
 if __name__ == "__main__":
