@@ -19,6 +19,7 @@
 
 import json
 import re
+from collections import defaultdict
 from dataclasses import asdict, dataclass
 
 import pymupdf
@@ -37,7 +38,9 @@ TOP_LEVEL_TITLES = {"通則", "產品", "材料", "施工", "計量與計價", "
 
 @dataclass
 class Chunk:
+    part: str  # 篇名，例如 "混凝土工程"
     chapter: str  # 章碼，例如 "03210"
+    chapter_title: str  # 章名，例如 "鋼筋"
     section: str  # 條號，例如 "1"
     title: str  # 條文標題，例如 "通則"
     text: str  # 條文內容
@@ -69,14 +72,15 @@ def split_chapters(lines: list[str]) -> dict[str, list[str]]:
     return chapters
 
 
-def split_sections(chapter: str, lines: list[str]) -> list[Chunk]:
+def split_sections(part: str, chapter: str, lines: list[str]) -> list[Chunk]:
     """遇到第一層條號就開一個新 chunk，其餘的行都塞進目前的 chunk。
 
-    第一個條號之前的行（章名）直接丟掉。
+    第一行是章名，記進每個 chunk 的 chapter_title；第一個條號之前的其他行丟掉。
     """
     chunks: list[Chunk] = []
     current: Chunk | None = None
     body: list[str] = []
+    chapter_title = lines[0]
 
     i = 0
     while i < len(lines):
@@ -85,7 +89,14 @@ def split_sections(chapter: str, lines: list[str]) -> list[Chunk]:
             if current:
                 current.text = "\n".join(body)
                 chunks.append(current)
-            current = Chunk(chapter=chapter, section=m.group(1), title=lines[i + 1], text="")
+            current = Chunk(
+                chapter=chapter,
+                chapter_title=chapter_title,
+                part=part,
+                section=m.group(1),
+                title=lines[i + 1],
+                text="",
+            )
             body = []
             i += 2  # 跳過條號行和標題行
             continue
@@ -103,17 +114,26 @@ def main() -> None:
     CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
     out = CHUNKS_DIR / "chunks.jsonl"
     total = 0
+    sections: dict[str, list[str]] = defaultdict(list)  # {章碼: [節號, ...]}
     with out.open("w", encoding="utf-8") as f:
         for pdf in sorted(RAW_DIR.glob("*.pdf")):
+            part = pdf.stem.split("_", 1)[1]  # "06_混凝土工程" → "混凝土工程"
             chapters = split_chapters(pdf_to_lines(pdf))
             n = 0
             for code, lines in chapters.items():
-                for c in split_sections(code, lines):
+                for c in split_sections(part, code, lines):
                     f.write(json.dumps(asdict(c), ensure_ascii=False) + "\n")
+                    sections[c.chapter].append(c.section)
                     n += 1
             print(f"{pdf.name}: {len(chapters)} 章, {n} chunks")
             total += n
     print(f"共 {total} chunks → {out}")
+    bad = {code: secs for code, secs in sections.items() if secs != ["1", "2", "3", "4"]}
+    if bad:
+        for code, secs in bad.items():
+            print(f"[警告] {code} 的大節是 {secs}，應該是 1–4")
+    else:
+        print(f"自我檢查：{len(sections)} 章都有 1–4 節")
 
 
 if __name__ == "__main__":

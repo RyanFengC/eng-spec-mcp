@@ -31,7 +31,7 @@ def test_split_chapters():
 
 
 def test_split_top_level():
-    chunks = split_sections("03052", split_chapters(LINES)["03052"])
+    chunks = split_sections("混凝土工程", "03052", split_chapters(LINES)["03052"])
 
     assert [c.section for c in chunks] == ["1", "2"]
     assert [c.title for c in chunks] == ["通則", "產品"]
@@ -40,7 +40,7 @@ def test_split_top_level():
 
 
 def test_lines_before_first_section_are_dropped():
-    chunks = split_sections("03052", split_chapters(LINES)["03052"])
+    chunks = split_sections("混凝土工程", "03052", split_chapters(LINES)["03052"])
     assert chunks[0].text.splitlines()[0] == "1.1"  # 章名「卜特蘭水泥」不能混進條文
 
 
@@ -61,11 +61,18 @@ def test_chapter_code_with_letter():
 
 def test_top_level_without_dot():
     lines = ["1.", "通則", "2.", "產品", "3", "施工", "4.", "計量與計價"]
-    chunks = split_sections("03150", lines)
+    chunks = split_sections("混凝土工程", "03150", lines)
     assert [c.section for c in chunks] == ["1", "2", "3", "4"]
 
 
 def test_bare_number_in_table_is_not_a_section():
     lines = ["1.", "通則", "100", "100", "2.", "產品"]
-    chunks = split_sections("02722", lines)
+    chunks = split_sections("混凝土工程", "03150", lines)
     assert [c.section for c in chunks] == ["1", "2"]
+
+
+def test_chunk_has_part_and_chapter_title():
+    chunks = split_sections("混凝土工程", "03052", split_chapters(LINES)["03052"])
+
+    assert chunks[0].part == "混凝土工程"
+    assert chunks[0].chapter_title == "卜特蘭水泥"
