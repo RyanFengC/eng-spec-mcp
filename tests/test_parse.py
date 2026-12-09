@@ -50,3 +50,13 @@ def test_chapter_code_with_letter():
     ]
     chapters = split_chapters(lines)
     assert list(chapters) == ["02475", "0247A"]
+
+def test_top_level_without_dot():
+    lines = ["1.", "通則", "2.", "產品", "3", "施工", "4.", "計量與計價"]
+    chunks = split_sections("03150", lines)
+    assert [c.section for c in chunks] == ["1", "2", "3", "4"]
+    
+def test_bare_number_in_table_is_not_a_section():
+    lines = ["1.", "通則", "100", "100", "2.", "產品"]
+    chunks = split_sections("02722", lines)
+    assert [c.section for c in chunks] == ["1", "2"]

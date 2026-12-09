@@ -29,8 +29,8 @@ from eng_spec.config import CHUNKS_DIR, RAW_DIR
 CHAPTER_HEAD = re.compile(r"^第\s*([0-9A-Z]{5})\s*章$")
 
 # 第一層條號單獨一行，例如 "1."，下一行才是標題 "通則"。
-TOP_LEVEL = re.compile(r"^(\d+)\.$")
-
+TOP_LEVEL = re.compile(r"^(\d+)\.?$")
+TOP_LEVEL_TITLES = {"通則", "產品", "材料", "施工", "計量與計價", "計量及計價"}
 
 @dataclass
 class Chunk:
@@ -78,7 +78,7 @@ def split_sections(chapter: str, lines: list[str]) -> list[Chunk]:
     i = 0
     while i < len(lines):
         m = TOP_LEVEL.match(lines[i])
-        if m and i + 1 < len(lines):
+        if m and i + 1 < len(lines) and lines[i + 1] in TOP_LEVEL_TITLES:
             if current:
                 current.text = "\n".join(body)
                 chunks.append(current)
@@ -111,6 +111,7 @@ def main() -> None:
             print(f"{pdf.name}: {len(chapters)} 章, {n} chunks")
             total += n
     print(f"共 {total} chunks → {out}")
+
 
 
 if __name__ == "__main__":
