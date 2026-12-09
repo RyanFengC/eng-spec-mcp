@@ -11,3 +11,6 @@ __pycache__/
 data/raw/
 data/chunks/
 data/index/
+
+# 個人除錯用
+scratch.py
