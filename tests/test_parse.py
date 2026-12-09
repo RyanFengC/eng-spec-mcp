@@ -1,6 +1,6 @@
 """parse 的測試不讀 PDF，直接餵假的行，跑得快、也不用先準備 PDF。"""
 
-from eng_spec.ingest.parse import split_chapters, split_sections
+from eng_spec.ingest.parse import SUB_LEVEL, split_chapters, split_sections
 
 # 一篇裡有兩章，每章都從 1. 重新編號
 LINES = [
@@ -21,6 +21,23 @@ LINES = [
     "1.",
     "通則",
 ]
+
+
+def test_sub_level_own_line():
+    m = SUB_LEVEL.match("3.2.4")
+    assert m.group(1) == "3.2.4"
+    assert m.group(2) is None
+
+
+def test_sub_level_inline_title():
+    m = SUB_LEVEL.match("3.7.1   第一次鋸縫")
+    assert m.group(1) == "3.7.1"
+    assert m.group(2) == "第一次鋸縫"
+
+
+def test_sub_level_rejects_top_level():
+    assert SUB_LEVEL.match("3") is None
+    assert SUB_LEVEL.match("3.") is None
 
 
 def test_split_chapters():
